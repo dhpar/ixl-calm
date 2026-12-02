@@ -29,6 +29,7 @@ const PAGE = `<!doctype html>
         <div>Each box holds 12 pencils.</div>
         <div>How many pencils does she have in total?</div>
       </div>
+      <div class="practice-audio-button qg3-audio-button"></div>
       <input id="answer" />
       <button id="submit">Submit</button>
     </main>
@@ -90,12 +91,17 @@ const question = query('.audioContentWrapper');
 assert.ok(question.classList.contains('ixlcalm-question'));
 assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 3, 'numbers/units accented across child divs');
 assert.ok(question.querySelector('.ixlcalm-ask'), 'the ask is emphasised');
-assert.ok(query('#ixlcalm-speak'), 'read-aloud button present');
+assert.equal(query('#ixlcalm-speak'), null, 'no duplicate read-aloud when IXL provides one');
 
 /* the wrapper is reused between questions: new text must get re-accented */
 question.innerHTML = '<div>A bag has 4 apples.</div><div>How many apples are in 3 bags?</div>';
 await wait(500);
 assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 2, 'new question text is accented');
+
+/* fallback: if IXL's own audio button is not there, ours appears */
+query('.practice-audio-button').remove();
+await wait(600);
+assert.ok(query('#ixlcalm-speak'), 'fallback read-aloud button appears');
 assert.equal(queryAll('.ixlcalm-speak').length, 1, 'exactly one read-aloud button');
 
 /* ----------------------------------------------------- nothing destructive */

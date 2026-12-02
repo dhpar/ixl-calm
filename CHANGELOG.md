@@ -16,4 +16,8 @@
 - Question text targeted via IXL's `.audioContentWrapper` (read-aloud wrapper), so
   multi-div word problems are handled without hashed class names.
 - Read-aloud button re-binds when the question element is replaced.
+- Prefer IXL's native `.practice-audio-button.qg3-audio-button` for read-aloud and
+  restyle it quietly; only inject the bundled speaker when IXL has none.
+- Wrong-answer feedback scoped under the practice container with id-level
+  specificity, plus a text fallback — the question itself is never dimmed.
 - Local pre-commit hook that blocks commits to `main`.

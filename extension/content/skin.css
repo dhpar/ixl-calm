@@ -206,6 +206,32 @@ html.ixlcalm-on .ixlcalm-speak:focus-visible {
   outline-offset: 2px;
 }
 
+/* IXL's own read-aloud button: keep it (it reads the math correctly), just
+   turn the visual volume down. */
+html.ixlcalm-on .practice-audio-button.qg3-audio-button {
+  box-shadow: none !important;
+  filter: grayscale(1) !important;
+  opacity: 0.6 !important;
+  transform: scale(0.9) !important;
+  transform-origin: center !important;
+}
+
+html.ixlcalm-on .practice-audio-button.qg3-audio-button:hover,
+html.ixlcalm-on .practice-audio-button.qg3-audio-button:focus-visible {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* The wrong-answer state can live on the practice widget itself. Neutralise the
+   alarm colour only when that container is flagged — never dim the question. */
+html.ixlcalm-on #practice-page-container .practice-page .focused-practice-area .practice[class*='incorrect'],
+html.ixlcalm-on #practice-page-container .practice-page .focused-practice-area .practice[class*='wrong'] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: var(--calm-line) !important;
+  box-shadow: none !important;
+}
+
 /* ------------------------------------------------- hide / quiet primitives */
 
 html.ixlcalm-on .ixlcalm-hidden {
@@ -272,4 +298,8 @@ html.ixlcalm-on [class*='correct'] {
 html:not(.ixlcalm-on) .ixlcalm-goal,
 html:not(.ixlcalm-on) .ixlcalm-speak {
   display: none !important;
+}
+
+#practice-page-container .practice-page .focused-practice-area section.recommendations-visible {
+  padding: 20px;
 }

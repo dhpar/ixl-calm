@@ -80,18 +80,19 @@ window.IXLCalmSelectors = {
       id: 'wrongFeedback',
       label: 'Wrong-answer feedback',
       action: 'quiet',
+      // Scoped inside IXL's practice container. The id + descendant filters raise
+      // specificity above IXL's own rules without dimming the question itself
+      // (`.practice` contains the whole practice widget, not just feedback).
       css: [
-        '.explanation-box',
-        '[class*="explanation-box"]',
-        '[class*="explanationBox"]',
+        '#practice-page-container .practice-page .focused-practice-area .practice [class*="incorrect"]',
+        '#practice-page-container .practice-page .focused-practice-area .practice [class*="wrong"]',
+        '#practice-page-container .practice-page .focused-practice-area .practice [class*="feedback"]',
+        '#practice-page-container .practice-page .focused-practice-area .practice [class*="explanation"]',
         '[class*="incorrect-response"]',
         '[class*="incorrectResponse"]',
-        '[class*="answer-explanation"]',
-        '[class*="answerExplanation"]',
-        '[class*="incorrect"]',
-        '[class*="wrong-answer"]',
-        '[class*="wrongAnswer"]'
+        '[class*="answer-explanation"]'
       ],
+      text: /sorry,?\s*incorrect|not quite|let'?s review|that'?s not (?:quite )?right/i,
       maxText: 1200
     }
   ]

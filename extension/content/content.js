@@ -215,7 +215,8 @@
         if (SKIP_TAGS.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
         if (parent.closest(
           '.ixlcalm-em, .ixlcalm-ask, .ixlcalm-speak, .ixlcalm-goal, .ixlcalm-debug-panel, ' +
-          'button, [role="button"], [contenteditable="true"], .MathJax, mjx-container, math, svg'
+          'button, [role="button"], .practice-audio-button, .qg3-audio-button, ' +
+          '[contenteditable="true"], .MathJax, mjx-container, math, svg'
         )) return NodeFilter.FILTER_REJECT;
         if (!node.nodeValue || !/[0-9a-z]/i.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
@@ -229,6 +230,11 @@
 
   let speakButton = null;
   let speakHost = null;
+
+  // IXL ships its own read-aloud control. When it exists, use it (it knows how
+  // to read the math) instead of adding a second speaker icon.
+  const NATIVE_AUDIO = '.practice-audio-button.qg3-audio-button';
+  const hasNativeAudio = () => !!document.querySelector(NATIVE_AUDIO);
 
   const speak = (text) => {
     try {
@@ -248,6 +254,14 @@
   };
 
   const ensureSpeakButton = (questionEl) => {
+    if (hasNativeAudio()) {
+      if (speakButton) {
+        speakButton.remove();
+        speakButton = null;
+        speakHost = null;
+      }
+      return;
+    }
     if (speakButton && speakButton.isConnected && speakHost === questionEl) return;
     if (speakButton) {
       speakButton.remove();
