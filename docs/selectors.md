@@ -74,6 +74,44 @@ Class hashes change on every deploy; `data-testid` and visible text usually don'
 leaf-ish elements first, so a `text: /time elapsed/i` rule usually lands on the label
 inside the timer, not the whole header. Keep `maxText` small for labels.
 
+## Changing IXL's wording
+
+`selectors.js` → `copyReplacements`:
+
+```js
+copyReplacements: [
+  { match: /Sorry,?\s*(?:that'?s\s*)?incorrect\.?/i, replace: 'Not quite.' },
+  { match: /Try again\.?/i, replace: 'Have another go when you are ready.' }
+]
+```
+
+- Each entry is a **regex + replacement** applied to page text nodes only.
+  Inputs, textareas, scripts and the extension's own UI are skipped.
+- Text around the match is preserved, so `"Sorry, incorrect. Here's why…"` becomes
+  `"Not quite. Here's why…"` — the explanation is untouched.
+- `softenCopy: false` disables the whole pass.
+- If a message is split across several elements, a single text node may not contain
+  the full phrase. Tell me the sentence and I'll widen the rule.
+
+## Changing the flow (auto-dismiss)
+
+Off by default, and it should stay off for anything that teaches:
+
+```js
+autoDismiss: {
+  enabled: false,
+  button: '',      // Alt+Click the dismiss button, paste the selector here
+  delayMs: 1200
+}
+```
+
+Only consider this for a **non-teaching** popup, e.g. "please enter an answer". If you
+enable it for the explanation modal, she loses the worked explanation — and clicking
+IXL's buttons is automation, which the charter deliberately keeps to a minimum.
+
+If the popup lives inside an iframe, text replacement won't reach it. Say so and we'll
+add `all_frames: true` to the manifest (at the cost of the skin applying inside frames).
+
 ## Sanity checklist after editing
 
 1. Reload the extension on `chrome://extensions`.

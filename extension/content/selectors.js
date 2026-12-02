@@ -21,6 +21,33 @@
 window.IXLCalmSelectors = {
   goalScore: 60,
 
+  /* ------------------------------------------------------------- wording ---
+   * Soften IXL's copy without changing what it teaches. Each rule is a regex
+   * applied to page text nodes; everything around the match is preserved.
+   * Set softenCopy: false to leave IXL's wording alone.
+   */
+  softenCopy: true,
+  copyReplacements: [
+    { match: /Sorry,?\s*(?:that'?s\s*)?incorrect\.?/i, replace: 'Not quite.' },
+    { match: /That'?s not (?:quite )?right\.?/i, replace: 'Not quite.' },
+    { match: /Try again\.?/i, replace: 'Have another go when you are ready.' },
+    { match: /Please enter an answer\.?/i, replace: 'Add an answer when you are ready.' },
+    { match: /You (?:got it|did it)!?/i, replace: 'Nice work.' }
+  ],
+
+  /* ---------------------------------------------------------------- flow ---
+   * OFF by default, on purpose. Only enable this for a non-teaching popup
+   * (e.g. a "please enter an answer" warning). Do NOT dismiss the explanation
+   * modal — that is the part that teaches her something.
+   *
+   * Find the button first: debug overlay on, Alt+Click the dismiss button.
+   */
+  autoDismiss: {
+    enabled: false,
+    button: '',      // e.g. '.modal .dismiss-button'
+    delayMs: 1200
+  },
+
   rules: [
     {
       id: 'timer',

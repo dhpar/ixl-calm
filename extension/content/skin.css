@@ -94,6 +94,7 @@ html.ixlcalm-on body :is(
   p, li, h1, h2, h3, h4, h5, h6, label, button, input, textarea, div, span, a, td, th
 ):not([class*='icon']):not([class*='Icon']):not([class*='glyph']) {
   font-family: var(--calm-font) !important;
+  color: var(--calm-accent-soft);
 }
 
 /* --------------------------------------------------------------- readability */
@@ -302,4 +303,51 @@ html:not(.ixlcalm-on) .ixlcalm-speak {
 
 #practice-page-container .practice-page .focused-practice-area section.recommendations-visible {
   padding: 20px;
+}
+
+
+#practice-page-container article.practice-page {
+  background: none;
+}
+
+#practice-page-container .practice-page section.focused-practice-area,
+#practice-page-container .practice-page section.focused-practice-area .practice {
+  border-radius: none;
+  max-width: initial;
+  width: 100%;
+  margin: initial;
+  background: var(--calm-ink);
+}
+
+#practice-page-container .practice-page section.focused-practice-area {
+  border-radius: none!important;
+}
+
+.recommendations-container section.recommendations {
+  background: none;
+}
+
+.recommendations-container .recommendations section.recommendations-background {
+  background: none;
+}
+
+.recommendations-header {
+  color: var(--calm-accent);
+}
+
+.recommendation-container .recommendation-link {
+  background-color: var(--calm-accent)!important;
+}
+
+button.crisp-button {
+  background-color: var(--calm-accent);
+  color: var(--calm-accent);
+  outline: var(--calm-accent-soft);
+}
+
+button.crisp-button:hover, 
+button.crisp-button:focus {
+  background-color: var(--calm-accent);
+  color: var(--calm-accent-soft)!important;
+  outline: 1px solid var(--calm-accent-soft)!important;
 }

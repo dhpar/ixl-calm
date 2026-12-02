@@ -20,4 +20,7 @@
   restyle it quietly; only inject the bundled speaker when IXL has none.
 - Wrong-answer feedback scoped under the practice container with id-level
   specificity, plus a text fallback — the question itself is never dimmed.
+- Configurable copy softening (`copyReplacements`) for incorrect / empty-answer
+  messages, preserving the explanation text around the match.
+- Opt-in `autoDismiss` flow hook (disabled by default; button selector required).
 - Local pre-commit hook that blocks commits to `main`.

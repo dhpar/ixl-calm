@@ -30,6 +30,7 @@ const PAGE = `<!doctype html>
         <div>How many pencils does she have in total?</div>
       </div>
       <div class="practice-audio-button qg3-audio-button"></div>
+      <div class="explanation">Sorry, incorrect. Look at the graph again.</div>
       <input id="answer" />
       <button id="submit">Submit</button>
     </main>
@@ -103,6 +104,14 @@ query('.practice-audio-button').remove();
 await wait(600);
 assert.ok(query('#ixlcalm-speak'), 'fallback read-aloud button appears');
 assert.equal(queryAll('.ixlcalm-speak').length, 1, 'exactly one read-aloud button');
+
+/* --------------------------------------------------------- softened wording */
+
+assert.equal(
+  query('.explanation').textContent,
+  'Not quite. Look at the graph again.',
+  'incorrect message softened, explanation preserved'
+);
 
 /* ----------------------------------------------------- nothing destructive */
 

@@ -307,6 +307,65 @@
     });
   };
 
+  /* ----------------------------------------------------------- wording / copy */
+
+  const copyRules = CONFIG.softenCopy === false ? [] : (CONFIG.copyReplacements || []);
+  const copyTrigger = copyRules.length
+    ? new RegExp('(?:' + copyRules.map((rule) => rule.match.source).join('|') + ')', 'i')
+    : null;
+
+  const softenCopy = () => {
+    if (!copyTrigger || !document.body) return;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (SKIP_TAGS.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        if (parent.closest(
+          '.ixlcalm-goal, .ixlcalm-speak, .ixlcalm-debug-panel, [contenteditable="true"]'
+        )) return NodeFilter.FILTER_REJECT;
+        if (!copyTrigger.test(node.nodeValue || '')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    nodes.forEach((node) => {
+      let value = node.nodeValue;
+      copyRules.forEach((rule) => {
+        try {
+          const flags = rule.match.flags.includes('g') ? rule.match.flags : rule.match.flags + 'g';
+          value = value.replace(new RegExp(rule.match.source, flags), rule.replace);
+        } catch (e) { log('copy rule failed', e); }
+      });
+      if (value !== node.nodeValue) node.nodeValue = value;
+    });
+  };
+
+  /* ---------------------------------------------------------- flow (opt-in) */
+
+  const dismissedButtons = new WeakSet();
+
+  const maybeAutoDismiss = () => {
+    const config = CONFIG.autoDismiss;
+    if (!config || !config.enabled || !config.button) return;
+
+    let button;
+    try { button = document.querySelector(config.button); } catch (e) { return; }
+    if (!button || dismissedButtons.has(button)) return;
+
+    dismissedButtons.add(button);
+    const delay = Number(config.delayMs) || 0;
+    setTimeout(() => {
+      try {
+        if (button.isConnected) button.click();
+      } catch (e) { log('auto-dismiss failed', e); }
+    }, delay);
+  };
+
   /* ------------------------------------------------------------------ debug */
 
   const suggestSelector = (el) => {
@@ -380,6 +439,8 @@
 
       updateGoalBar();
       decorateQuestion();
+      softenCopy();
+      maybeAutoDismiss();
       if (state.debug) renderDebug();
     } catch (e) {
       log('apply failed', e);
