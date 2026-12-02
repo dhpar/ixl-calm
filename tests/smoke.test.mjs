@@ -24,7 +24,11 @@ const PAGE = `<!doctype html>
       <div class="smart-score">SmartScore 40</div>
     </header>
     <main>
-      <div class="question-text">Maya has 3 boxes. Each box holds 12 pencils. How many pencils does she have in total?</div>
+      <div class="audioContentWrapper">
+        <div>Maya has 3 boxes.</div>
+        <div>Each box holds 12 pencils.</div>
+        <div>How many pencils does she have in total?</div>
+      </div>
       <input id="answer" />
       <button id="submit">Submit</button>
     </main>
@@ -59,6 +63,7 @@ await wait(500);
 
 const doc = window.document;
 const query = (selector) => doc.querySelector(selector);
+const queryAll = (selector) => [...doc.querySelectorAll(selector)];
 
 /* ---------------------------------------------------------- calm mode on */
 
@@ -81,11 +86,17 @@ assert.equal(goal.querySelector('.ixlcalm-goal-fill').style.width, '67%', '40/60
 
 /* ------------------------------------------------------ question treatment */
 
-const question = query('.question-text');
+const question = query('.audioContentWrapper');
 assert.ok(question.classList.contains('ixlcalm-question'));
-assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 3, 'numbers/units accented');
+assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 3, 'numbers/units accented across child divs');
 assert.ok(question.querySelector('.ixlcalm-ask'), 'the ask is emphasised');
 assert.ok(query('#ixlcalm-speak'), 'read-aloud button present');
+
+/* the wrapper is reused between questions: new text must get re-accented */
+question.innerHTML = '<div>A bag has 4 apples.</div><div>How many apples are in 3 bags?</div>';
+await wait(500);
+assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 2, 'new question text is accented');
+assert.equal(queryAll('.ixlcalm-speak').length, 1, 'exactly one read-aloud button');
 
 /* ----------------------------------------------------- nothing destructive */
 

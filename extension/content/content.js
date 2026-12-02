@@ -228,6 +228,7 @@
   };
 
   let speakButton = null;
+  let speakHost = null;
 
   const speak = (text) => {
     try {
@@ -247,7 +248,13 @@
   };
 
   const ensureSpeakButton = (questionEl) => {
-    if (speakButton && speakButton.isConnected) return;
+    if (speakButton && speakButton.isConnected && speakHost === questionEl) return;
+    if (speakButton) {
+      speakButton.remove();
+      speakButton = null;
+      speakHost = null;
+    }
+
     const button = document.createElement('button');
     button.id = 'ixlcalm-speak';
     button.type = 'button';
@@ -267,6 +274,7 @@
 
     try { questionEl.parentNode.insertBefore(button, questionEl); } catch (e) { return; }
     speakButton = button;
+    speakHost = questionEl;
   };
 
   const decorateQuestion = () => {

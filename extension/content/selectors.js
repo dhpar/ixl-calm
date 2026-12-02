@@ -65,6 +65,7 @@ window.IXLCalmSelectors = {
       label: 'Current question text',
       action: 'question',
       css: [
+        '.audioContentWrapper',
         '[class*="question-text"]',
         '[class*="questionText"]',
         '[class*="problem-text"]',
@@ -73,18 +74,25 @@ window.IXLCalmSelectors = {
         '[class*="question-body"]',
         '[class*="prompt"]'
       ],
-      maxText: 2000
+      maxText: 4000
     },
     {
       id: 'wrongFeedback',
       label: 'Wrong-answer feedback',
       action: 'quiet',
       css: [
+        '.explanation-box',
+        '[class*="explanation-box"]',
+        '[class*="explanationBox"]',
+        '[class*="incorrect-response"]',
+        '[class*="incorrectResponse"]',
+        '[class*="answer-explanation"]',
+        '[class*="answerExplanation"]',
         '[class*="incorrect"]',
         '[class*="wrong-answer"]',
         '[class*="wrongAnswer"]'
       ],
-      maxText: 300
+      maxText: 1200
     }
   ]
 };

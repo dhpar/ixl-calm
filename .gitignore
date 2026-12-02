@@ -15,3 +15,7 @@ dist/
 
 # Local notes (never commit personal observations about her)
 notes.local.md
+
+# Screenshots of her account may contain personal data — keep them local
+docs/*.png
+docs/*.jpg

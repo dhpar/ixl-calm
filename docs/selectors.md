@@ -3,6 +3,15 @@
 All matching lives in `extension/content/selectors.js`. Nothing else should need to
 change when IXL renames a class.
 
+## Known-good selectors (checked against live IXL)
+
+| Thing | Selector | Notes |
+| --- | --- | --- |
+| Question text | `.audioContentWrapper` | IXL's own read-aloud wrapper. A word problem is often split across several child `div`s; the wrapper contains all of them, so the accenting pass can handle each sentence. Prefer this over any hashed `question…` class. |
+
+Because the question lives in the read-aloud wrapper, the extension never needs to guess
+which inner `div` holds the prompt — accent every text node inside the wrapper.
+
 ## The debug overlay
 
 Turn it on either way:

@@ -13,4 +13,7 @@
   emphasised ask, read-aloud speaker button.
 - Popup with calm-mode, font A/B preview, sound and debug toggles.
 - Selector map with text fallbacks, debug overlay and Alt+Click selector probe.
+- Question text targeted via IXL's `.audioContentWrapper` (read-aloud wrapper), so
+  multi-div word problems are handled without hashed class names.
+- Read-aloud button re-binds when the question element is replaced.
 - Local pre-commit hook that blocks commits to `main`.
