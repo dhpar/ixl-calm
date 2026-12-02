@@ -48,6 +48,23 @@ pressure mechanic. Low arousal is the feature.
 Chrome may disable unpacked extensions after a restart or update; re-enable it on the
 same page. That is normal for developer-mode extensions.
 
+`tools/open-profile.ps1` launches Chrome with an isolated profile so this never touches
+your normal browsing.
+
+## Development
+
+```powershell
+npm install
+npm test          # jsdom smoke test: timer hidden, score bar freezes, question accented
+powershell -ExecutionPolicy Bypass -File tools/install-hooks.ps1
+```
+
+Edit cycle: change files → `chrome://extensions` → reload IXL Calm → reload the IXL tab.
+
+`main` is protected: the hook in `.git/hooks/pre-commit` refuses commits on `main`.
+The versioned copy lives in `.githooks/pre-commit`; run `tools/install-hooks.ps1` after
+cloning.
+
 ## Using it
 
 - Click the puzzle-piece icon → **IXL Calm** for settings.

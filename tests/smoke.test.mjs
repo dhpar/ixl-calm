@@ -1,0 +1,124 @@
+/*
+ * Smoke test: loads the content script against a fake IXL practice page and
+ * checks the calm skin's core promises without a browser.
+ *
+ *   npm test
+ */
+
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { JSDOM } from 'jsdom';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const read = (rel) => readFile(path.join(root, rel), 'utf8');
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const PAGE = `<!doctype html>
+<html>
+  <body>
+    <header class="practice-header">
+      <div class="time-elapsed">Time elapsed 02:31</div>
+      <div class="smart-score">SmartScore 40</div>
+    </header>
+    <main>
+      <div class="question-text">Maya has 3 boxes. Each box holds 12 pencils. How many pencils does she have in total?</div>
+      <input id="answer" />
+      <button id="submit">Submit</button>
+    </main>
+  </body>
+</html>`;
+
+const dom = new JSDOM(PAGE, {
+  url: 'https://www.ixl.com/math/grade-7/unit-rates',
+  runScripts: 'outside-only',
+  pretendToBeVisual: true
+});
+
+const { window } = dom;
+
+window.chrome = {
+  storage: {
+    local: {
+      get: async (defaults) => ({
+        settings: { ...defaults.settings },
+        scores: {}
+      }),
+      set: async () => {}
+    },
+    onChanged: { addListener() {} }
+  }
+};
+
+window.eval(await read('extension/content/selectors.js'));
+window.eval(await read('extension/content/content.js'));
+
+await wait(500);
+
+const doc = window.document;
+const query = (selector) => doc.querySelector(selector);
+
+/* ---------------------------------------------------------- calm mode on */
+
+assert.ok(doc.documentElement.classList.contains('ixlcalm-on'), 'calm mode class applied');
+
+/* ---------------------------------------------------------------- timer */
+
+const timer = query('.time-elapsed');
+assert.ok(timer.classList.contains('ixlcalm-hidden'), 'timer is hidden');
+
+/* ------------------------------------------------------------ score bar */
+
+const goal = query('#ixlcalm-goal');
+assert.ok(goal, 'goal bar injected');
+assert.equal(goal.querySelector('.ixlcalm-goal-label').textContent, 'Goal: 60');
+
+const score = query('.smart-score');
+assert.ok(score.classList.contains('ixlcalm-score-hidden'), 'raw score hidden');
+assert.equal(goal.querySelector('.ixlcalm-goal-fill').style.width, '67%', '40/60 fills 67%');
+
+/* ------------------------------------------------------ question treatment */
+
+const question = query('.question-text');
+assert.ok(question.classList.contains('ixlcalm-question'));
+assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 3, 'numbers/units accented');
+assert.ok(question.querySelector('.ixlcalm-ask'), 'the ask is emphasised');
+assert.ok(query('#ixlcalm-speak'), 'read-aloud button present');
+
+/* ----------------------------------------------------- nothing destructive */
+
+assert.equal(query('#answer').value, '', 'answer input untouched');
+assert.ok(query('#submit'), 'submit button untouched');
+
+/* ------------------------------------------------- score drop never empties */
+
+score.textContent = 'SmartScore 25';
+await wait(700);
+
+assert.equal(
+  goal.querySelector('.ixlcalm-goal-fill').style.width,
+  '67%',
+  'bar holds when the score drops'
+);
+assert.equal(
+  goal.querySelector('.ixlcalm-goal-label').textContent,
+  'Goal: 60',
+  'bar does not claim done at 25'
+);
+assert.ok(!goal.classList.contains('is-met'), 'not marked met at 25');
+
+/* ---------------------------------------------------------- requirement met */
+
+score.textContent = 'SmartScore 63';
+await wait(400);
+
+assert.equal(goal.querySelector('.ixlcalm-goal-fill').style.width, '100%', 'goal clamps at 100%');
+assert.ok(goal.classList.contains('is-met'), 'met state reached');
+assert.match(goal.querySelector('.ixlcalm-goal-label').textContent, /stop here/i);
+
+/* --------------------------------------------------------------------- done */
+
+dom.window.close();
+console.log('smoke test passed');

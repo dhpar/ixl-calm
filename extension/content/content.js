@@ -118,6 +118,7 @@
     bar.id = 'ixlcalm-goal';
     bar.className = 'ixlcalm-goal';
     bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', 'Goal progress');
     bar.setAttribute('aria-valuemin', '0');
     bar.setAttribute('aria-valuemax', String(GOAL));
     bar.innerHTML =
@@ -214,7 +215,7 @@
         if (SKIP_TAGS.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
         if (parent.closest(
           '.ixlcalm-em, .ixlcalm-ask, .ixlcalm-speak, .ixlcalm-goal, .ixlcalm-debug-panel, ' +
-          '[contenteditable="true"], .MathJax, mjx-container, math, svg'
+          'button, [role="button"], [contenteditable="true"], .MathJax, mjx-container, math, svg'
         )) return NodeFilter.FILTER_REJECT;
         if (!node.nodeValue || !/[0-9a-z]/i.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;

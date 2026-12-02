@@ -1,0 +1,13 @@
+{
+  "name": "ixl-calm",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local calm skin for IXL. Never answers anything.",
+  "scripts": {
+    "test": "node tests/smoke.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
