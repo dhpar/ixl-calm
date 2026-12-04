@@ -16,8 +16,11 @@
 - Question text targeted via IXL's `.audioContentWrapper` (read-aloud wrapper), so
   multi-div word problems are handled without hashed class names.
 - Read-aloud button re-binds when the question element is replaced.
-- Prefer IXL's native `.practice-audio-button.qg3-audio-button` for read-aloud and
-  restyle it quietly; only inject the bundled speaker when IXL has none.
+- Prefer IXL's native `.practice-audio-button.qg3-audio-button` for read-aloud; its
+  element stays in the DOM (hidden) and receives a proxied click, so IXL's React
+  renderer never has a node moved out from under it.
+- Read-aloud control is our own quiet button, placed after the question text and
+  right-aligned, with IXL's speaker icon cloned into it.
 - Wrong-answer feedback scoped under the practice container with id-level
   specificity, plus a text fallback — the question itself is never dimmed.
 - Configurable copy softening (`copyReplacements`) for incorrect / empty-answer

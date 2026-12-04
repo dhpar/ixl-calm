@@ -12,6 +12,22 @@ change when IXL renames a class.
 Because the question lives in the read-aloud wrapper, the extension never needs to guess
 which inner `div` holds the prompt — accent every text node inside the wrapper.
 
+## Read-aloud control
+
+`div.practice-audio-button.qg3-audio-button` is IXL's own listener. We **never move it**:
+IXL renders this page with React, and moving a managed node can break its next update.
+Instead:
+
+1. Clone its `<svg>` into our own `.ixlcalm-speak` button.
+2. Insert our button with `questionEl.insertAdjacentElement('afterend', …)`, so it
+   lands after the question text. `margin-left: auto` right-aligns it.
+3. Add `.ixlcalm-audio-native` to IXL's button; CSS hides only that element.
+4. On click, our button calls IXL's `button.click()` synchronously, preserving the
+   user gesture so IXL's audio still plays.
+
+If IXL re-renders and loses the marker class, the next mutation pass re-adds it. If
+no native button exists, our button falls back to `speechSynthesis`.
+
 ## The debug overlay
 
 Turn it on either way:

@@ -29,7 +29,7 @@ const PAGE = `<!doctype html>
         <div>Each box holds 12 pencils.</div>
         <div>How many pencils does she have in total?</div>
       </div>
-      <div class="practice-audio-button qg3-audio-button"></div>
+      <div class="practice-audio-button qg3-audio-button"><svg viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg></div>
       <div class="explanation">Sorry, incorrect. Look at the graph again.</div>
       <input id="answer" />
       <button id="submit">Submit</button>
@@ -58,6 +58,16 @@ window.chrome = {
   }
 };
 
+const spoken = [];
+window.SpeechSynthesisUtterance = class {
+  constructor(text) { this.text = text; }
+};
+window.speechSynthesis = {
+  cancel() {},
+  getVoices: () => [],
+  speak: (utterance) => spoken.push(utterance.text)
+};
+
 window.eval(await read('extension/content/selectors.js'));
 window.eval(await read('extension/content/content.js'));
 
@@ -65,7 +75,6 @@ await wait(500);
 
 const doc = window.document;
 const query = (selector) => doc.querySelector(selector);
-const queryAll = (selector) => [...doc.querySelectorAll(selector)];
 
 /* ---------------------------------------------------------- calm mode on */
 
@@ -92,18 +101,39 @@ const question = query('.audioContentWrapper');
 assert.ok(question.classList.contains('ixlcalm-question'));
 assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 3, 'numbers/units accented across child divs');
 assert.ok(question.querySelector('.ixlcalm-ask'), 'the ask is emphasised');
-assert.equal(query('#ixlcalm-speak'), null, 'no duplicate read-aloud when IXL provides one');
+
+/* read-aloud: our control sits after the question and forwards to IXL's */
+const speak = query('#ixlcalm-speak');
+const nativeAudio = query('.practice-audio-button');
+assert.ok(speak, 'read-aloud button injected even when IXL has one');
+assert.equal(speak.previousElementSibling, question, 'read-aloud sits after the question text');
+assert.ok(speak.querySelector('svg'), 'speaker icon present');
+assert.ok(nativeAudio.querySelector('svg'), 'IXL keeps its own icon in place');
+assert.notEqual(speak.querySelector('svg'), nativeAudio.querySelector('svg'), 'icon is cloned, not moved');
+assert.ok(doc.documentElement.classList.contains('ixlcalm-audio-proxied'), 'native button hidden while proxied');
+assert.ok(nativeAudio.classList.contains('ixlcalm-audio-native'), 'IXL control marked as the proxied one');
+
+let nativeClicks = 0;
+nativeAudio.addEventListener('click', (event) => {
+  event.preventDefault();
+  nativeClicks += 1;
+});
+speak.click();
+assert.equal(nativeClicks, 1, 'clicking ours triggers IXL read-aloud');
 
 /* the wrapper is reused between questions: new text must get re-accented */
 question.innerHTML = '<div>A bag has 4 apples.</div><div>How many apples are in 3 bags?</div>';
 await wait(500);
 assert.ok(question.querySelectorAll('.ixlcalm-em').length >= 2, 'new question text is accented');
 
-/* fallback: if IXL's own audio button is not there, ours appears */
-query('.practice-audio-button').remove();
+/* fallback: if IXL's own audio button is not there, use browser speech */
+nativeAudio.remove();
 await wait(600);
-assert.ok(query('#ixlcalm-speak'), 'fallback read-aloud button appears');
-assert.equal(queryAll('.ixlcalm-speak').length, 1, 'exactly one read-aloud button');
+assert.ok(!doc.documentElement.classList.contains('ixlcalm-audio-proxied'), 'proxy class cleared with no native audio');
+const fallback = query('#ixlcalm-speak');
+assert.equal(fallback, speak, 'the same control stays in place');
+fallback.click();
+assert.ok(spoken.length > 0 && /A bag has 4 apples/.test(spoken[0]), 'falls back to browser speech');
 
 /* --------------------------------------------------------- softened wording */
 

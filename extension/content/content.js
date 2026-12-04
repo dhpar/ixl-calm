@@ -232,9 +232,36 @@
   let speakHost = null;
 
   // IXL ships its own read-aloud control. When it exists, use it (it knows how
-  // to read the math) instead of adding a second speaker icon.
+  // to read the math) instead of adding a second speaker icon. We keep IXL's
+  // element in place but hide it, and put our own control after the question
+  // text; clicking ours clicks IXL's. Moving IXL's element in the DOM would
+  // fight its React renderer, so we clone the icon and leave the original alone.
   const NATIVE_AUDIO = '.practice-audio-button.qg3-audio-button';
-  const hasNativeAudio = () => !!document.querySelector(NATIVE_AUDIO);
+  const nativeAudio = () => document.querySelector(NATIVE_AUDIO);
+
+  const SPEAKER_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>' +
+    '<path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+  const speakerIcon = () => {
+    const native = nativeAudio();
+    const svg = native && native.querySelector('svg');
+    if (svg) {
+      try {
+        const clone = svg.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('focusable', 'false');
+        return clone;
+      } catch (e) { log('could not clone speaker icon', e); }
+    }
+    const template = document.createElement('template');
+    template.innerHTML = SPEAKER_SVG.trim();
+    return template.content.firstChild;
+  };
 
   const speak = (text) => {
     try {
@@ -253,16 +280,25 @@
     } catch (e) { log('speak failed', e); }
   };
 
+  const syncAudioProxy = () => {
+    const native = nativeAudio();
+    document.querySelectorAll('.ixlcalm-audio-native').forEach((el) => {
+      if (el !== native) el.classList.remove('ixlcalm-audio-native');
+    });
+    if (speakButton && native) native.classList.add('ixlcalm-audio-native');
+    HTML.classList.toggle('ixlcalm-audio-proxied', !!(speakButton && native));
+  };
+
   const ensureSpeakButton = (questionEl) => {
-    if (hasNativeAudio()) {
-      if (speakButton) {
-        speakButton.remove();
-        speakButton = null;
-        speakHost = null;
-      }
+    const placed =
+      speakButton && speakButton.isConnected && speakHost === questionEl &&
+      speakButton.previousElementSibling === questionEl;
+
+    if (placed) {
+      syncAudioProxy();
       return;
     }
-    if (speakButton && speakButton.isConnected && speakHost === questionEl) return;
+
     if (speakButton) {
       speakButton.remove();
       speakButton = null;
@@ -275,24 +311,28 @@
     button.className = 'ixlcalm-speak';
     button.title = 'Read the question aloud';
     button.setAttribute('aria-label', 'Read the question aloud');
-    button.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
-      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>' +
-      '<path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+    const icon = speakerIcon();
+    if (icon) button.appendChild(icon);
 
     button.addEventListener('click', (event) => {
       event.preventDefault();
+      const native = nativeAudio();
+      if (native) {
+        try { native.click(); } catch (e) { log('native read-aloud failed', e); }
+        return;
+      }
       speak(textOf(questionEl));
     });
 
-    try { questionEl.parentNode.insertBefore(button, questionEl); } catch (e) { return; }
+    try { questionEl.insertAdjacentElement('afterend', button); } catch (e) { return; }
     speakButton = button;
     speakHost = questionEl;
+    syncAudioProxy();
   };
 
   const decorateQuestion = () => {
-    const questions = document.querySelectorAll('.ixlcalm-question');
+    const questions = [...document.querySelectorAll('.ixlcalm-question')];
+
     questions.forEach((el) => {
       const text = textOf(el);
       if (text.length < 8 || text.length > 2000) return;
@@ -302,9 +342,14 @@
         el.dataset.ixlcalmSig = text;
         try { walkText(el); } catch (e) { log('decorate failed', e); }
       }
-
-      ensureSpeakButton(el);
     });
+
+    // One read-aloud control, placed after the first real question.
+    const primary = questions.find((el) => {
+      const text = textOf(el);
+      return text.length >= 8 && text.length <= 2000;
+    });
+    if (primary) ensureSpeakButton(primary);
   };
 
   /* ----------------------------------------------------------- wording / copy */

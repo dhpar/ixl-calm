@@ -31,7 +31,7 @@ These are not preferences. They are the lines that make this okay to build:
 | Gradients / shadows / animation | Removed |
 | Font | Lexend or Atkinson Hyperlegible (she picks from the popup preview) |
 | Question text | Sentences spaced out, numbers/units/comparison words accented, the ask emphasised |
-| Read aloud | Uses IXL's own read-aloud button (it reads the math correctly), restyled to be quiet. Falls back to a small built-in speaker when IXL doesn't offer one. |
+| Read aloud | Keeps IXL's own read-aloud behaviour (it reads the math correctly) but hides IXL's icon and shows a quiet speaker after the question text, right-aligned. Clicking it triggers IXL's control. Falls back to browser speech when IXL has no control. |
 | Feedback wording | IXL's "Sorry, incorrect" / "Try again" / "Please enter an answer" copy softened via a config map; explanations are left intact |
 | Popup flow | Auto-dismiss is available but **off by default** — dismissing the explanation would remove the teaching moment |
 | Assignment list | Typography, spacing and colour only — nothing functional is hidden |

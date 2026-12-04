@@ -180,12 +180,14 @@ html.ixlcalm-on .ixlcalm-score-hidden {
 /* ------------------------------------------------------------ speak button */
 
 html.ixlcalm-on .ixlcalm-speak {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
-  margin: 0 0 6px 0;
+  box-sizing: border-box;
+  /* Block-level + auto left margin: right-aligns it after the question text. */
+  margin: 2px 0 8px auto;
   padding: 0;
   border: 1px solid var(--calm-line);
   border-radius: 8px;
@@ -197,6 +199,7 @@ html.ixlcalm-on .ixlcalm-speak {
 html.ixlcalm-on .ixlcalm-speak svg {
   width: 16px;
   height: 16px;
+  pointer-events: none;
 }
 
 html.ixlcalm-on .ixlcalm-speak:hover {
@@ -209,8 +212,12 @@ html.ixlcalm-on .ixlcalm-speak:focus-visible {
   outline-offset: 2px;
 }
 
-/* IXL's own read-aloud button: keep it (it reads the math correctly), just
-   turn the visual volume down. */
+/* IXL's own read-aloud button: the one we proxy is hidden (its click still
+   drives the audio); any other stays visible, just at lower visual volume. */
+html.ixlcalm-on .practice-audio-button.qg3-audio-button.ixlcalm-audio-native {
+  display: none !important;
+}
+
 html.ixlcalm-on .practice-audio-button.qg3-audio-button {
   box-shadow: none !important;
   filter: grayscale(1) !important;
