@@ -72,11 +72,14 @@ Manual:
 Auto (dev convenience):
 
 1. Run `node tools/dev-reload.mjs` in a terminal and leave it running.
+   It should print `extension connected` once the popup setting is on.
 2. In the IXL Calm popup, turn on **Dev auto-reload**.
-3. Save a file — the watcher reloads the extension and any open `ixl.com` tabs.
+3. Save a file — the watcher tells the extension to reload itself, then open
+   `ixl.com` tabs refresh automatically.
 
 This is localhost-only, off by default, and not required for normal use. If the watcher
-isn't running, nothing happens.
+isn't running, nothing happens. The first time you enable it you still have to reload
+the extension once by hand, because the reload mechanism itself lives in the extension.
 
 `main` is protected: the hook in `.git/hooks/pre-commit` refuses commits on `main`.
 The versioned copy lives in `.githooks/pre-commit`; run `tools/install-hooks.ps1` after
@@ -93,7 +96,7 @@ cloning.
 
 Everything selector-related lives in **one file**:
 
-```
+```js
 extension/content/selectors.js
 ```
 
@@ -108,7 +111,7 @@ See `docs/selectors.md` for the full workflow.
 
 ## Layout
 
-```
+```shell
 extension/
   manifest.json
   content/

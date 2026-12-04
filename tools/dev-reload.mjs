@@ -4,7 +4,11 @@
  *
  * Watches extension/ and notifies the background service worker over a local
  * WebSocket. The service worker (only when "Dev auto-reload" is on) reloads the
- * extension and then reloads any open IXL tabs.
+ * extension; the content-script watchdog then reloads the IXL tab.
+ *
+ * A heartbeat is sent every 20s so Chrome keeps the MV3 service worker alive
+ * while the watcher is running (incoming WebSocket messages reset its idle
+ * timer).
  *
  * Usage:
  *   node tools/dev-reload.mjs
@@ -20,6 +24,7 @@ import { createHash } from 'node:crypto';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const watchDir = path.join(root, 'extension');
 const port = Number(process.env.IXL_CALM_RELOAD_PORT || 17339);
+const heartbeatMs = Number(process.env.IXL_CALM_RELOAD_HEARTBEAT_MS || 20000);
 
 let clients = new Set();
 
@@ -58,8 +63,10 @@ function acceptWebSocket(req, socket) {
   );
 
   clients.add(socket);
-  console.log(`[dev-reload] extension connected (${clients.size} client(s))`);
-  socket.on('close', () => { clients.delete(socket); console.log('[dev-reload] extension disconnected'); });
+  console.log(`[dev-reload] extension connected on ${req.url} (${clients.size} client(s))`);
+  // Immediate frame: proves the pipe works and starts Chrome's keepalive window.
+  try { socket.write(frameText(JSON.stringify({ type: 'hello', at: Date.now() }))); } catch { /* ignore */ }
+  socket.on('close', () => { clients.delete(socket); console.log(`[dev-reload] extension disconnected (${clients.size} left)`); });
   socket.on('error', () => { clients.delete(socket); });
   socket.on('data', () => { /* ignore frames; we only push */ });
 }
@@ -71,7 +78,8 @@ const server = createServer((_, res) => {
 });
 
 server.on('upgrade', (req, socket) => {
-  if (req.url !== '/dev-reload') { socket.destroy(); return; }
+  // Accept any path. Older builds connected to ws://127.0.0.1:17339 without a
+  // path and were silently rejected, which looked like "nothing happens".
   acceptWebSocket(req, socket);
 });
 
@@ -81,13 +89,18 @@ server.listen(port, '127.0.0.1', () => {
   console.log('[dev-reload] turn on "Dev auto-reload" in the IXL Calm popup, then save a file.');
 });
 
+// Keep the MV3 service worker from idling out between edits.
+setInterval(() => {
+  if (clients.size) send({ type: 'ping', at: Date.now() });
+}, heartbeatMs);
+
 let timer = null;
 watch(watchDir, { recursive: true }, (_, filename) => {
   if (!filename) return;
   if (filename.includes('node_modules') || filename.endsWith('~')) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
-    console.log(`[dev-reload] change: ${filename} -> reloading extension + IXL tabs`);
+    console.log(`[dev-reload] change: ${filename} -> reloading extension`);
     send({ type: 'reload', file: filename, at: Date.now() });
   }, 150);
 });

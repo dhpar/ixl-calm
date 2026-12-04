@@ -24,5 +24,7 @@
   messages, preserving the explanation text around the match.
 - Opt-in `autoDismiss` flow hook (disabled by default; button selector required).
 - Dev-only auto-reload: `tools/dev-reload.mjs` watches `extension/` and, when the
-  popup's "Dev auto-reload" is on, reloads the extension and open IXL tabs.
+  popup's "Dev auto-reload" is on, reloads the extension and open IXL tabs. The
+  watcher sends a 20s heartbeat so the MV3 worker stays connected, and a
+  content-script watchdog refreshes the page if the extension is reloaded.
 - Local pre-commit hook that blocks commits to `main`.

@@ -474,6 +474,39 @@
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   };
 
+  /* ------------------------------------------------- dev auto-reload watchdog
+   * Reloading the extension orphans this page's content script: chrome.* stops
+   * working, but the old script keeps running. Detect that and refresh once so
+   * the page loads the new content script. Only active with devReload on.
+   */
+  let devWatchTimer = 0;
+
+  const stopDevWatch = () => {
+    if (!devWatchTimer) return;
+    clearInterval(devWatchTimer);
+    devWatchTimer = 0;
+  };
+
+  const startDevWatch = () => {
+    if (devWatchTimer) return;
+
+    devWatchTimer = setInterval(() => {
+      let alive = true;
+      try { alive = !!(typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id); }
+      catch (e) { alive = false; }
+
+      if (alive) return;
+      stopDevWatch();
+      log('extension context invalidated, reloading page');
+      location.reload();
+    }, 1000);
+  };
+
+  const syncDevWatch = () => {
+    if (state.settings.devReload) startDevWatch();
+    else stopDevWatch();
+  };
+
   const boot = async () => {
     try {
       const data = await chrome.storage.local.get({ settings: DEFAULTS, scores: {} });
@@ -488,6 +521,7 @@
 
     applyRoot();
     observe();
+    syncDevWatch();
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', schedule, { once: true });
@@ -503,6 +537,7 @@
         state.settings = { ...DEFAULTS, ...(changes.settings.newValue || {}) };
         state.debug = !!state.settings.debug || new URLSearchParams(location.search).has('calmDebug');
         applyRoot();
+        syncDevWatch();
         schedule();
       });
     } catch (e) { /* ignore */ }
