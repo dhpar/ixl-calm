@@ -23,4 +23,6 @@
 - Configurable copy softening (`copyReplacements`) for incorrect / empty-answer
   messages, preserving the explanation text around the match.
 - Opt-in `autoDismiss` flow hook (disabled by default; button selector required).
+- Dev-only auto-reload: `tools/dev-reload.mjs` watches `extension/` and, when the
+  popup's "Dev auto-reload" is on, reloads the extension and open IXL tabs.
 - Local pre-commit hook that blocks commits to `main`.

@@ -61,7 +61,22 @@ npm test          # jsdom smoke test: timer hidden, score bar freezes, question 
 powershell -ExecutionPolicy Bypass -File tools/install-hooks.ps1
 ```
 
-Edit cycle: change files → `chrome://extensions` → reload IXL Calm → reload the IXL tab.
+### Edit cycle
+
+Manual:
+
+1. Change files.
+2. `chrome://extensions` → reload **IXL Calm**.
+3. Reload the IXL tab.
+
+Auto (dev convenience):
+
+1. Run `node tools/dev-reload.mjs` in a terminal and leave it running.
+2. In the IXL Calm popup, turn on **Dev auto-reload**.
+3. Save a file — the watcher reloads the extension and any open `ixl.com` tabs.
+
+This is localhost-only, off by default, and not required for normal use. If the watcher
+isn't running, nothing happens.
 
 `main` is protected: the hook in `.git/hooks/pre-commit` refuses commits on `main`.
 The versioned copy lives in `.githooks/pre-commit`; run `tools/install-hooks.ps1` after

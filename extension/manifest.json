@@ -5,6 +5,10 @@
   "description": "A calmer, low-arousal skin for IXL. Runs locally. Never answers anything.",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
+  "host_permissions": ["https://*.ixl.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "IXL Calm",
     "default_popup": "popup/popup.html"

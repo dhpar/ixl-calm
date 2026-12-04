@@ -169,6 +169,9 @@ h2 {
 .font-lexend { font-family: 'IXL Calm Lexend', sans-serif; }
 .font-atkinson { font-family: 'IXL Calm Atkinson', sans-serif; }
 
+.dev { align-items: flex-start; }
+.dev code { font-size: 10px; color: var(--muted); }
+
 /* ---- footer ---- */
 
 .foot {

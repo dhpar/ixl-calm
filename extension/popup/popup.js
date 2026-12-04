@@ -1,11 +1,12 @@
 /* IXL Calm — popup settings */
 
-const DEFAULTS = { enabled: true, font: 'lexend', sound: true, debug: false };
+const DEFAULTS = { enabled: true, font: 'lexend', sound: true, debug: false, devReload: false };
 
 const els = {
   enabled: document.getElementById('enabled'),
   sound: document.getElementById('sound'),
   debug: document.getElementById('debug'),
+  devReload: document.getElementById('devReload'),
   hint: document.getElementById('hint'),
   openIxl: document.getElementById('openIxl'),
   fontCards: [...document.querySelectorAll('.font-card')]
@@ -17,6 +18,7 @@ const render = () => {
   els.enabled.checked = settings.enabled;
   els.sound.checked = settings.sound;
   els.debug.checked = settings.debug;
+  els.devReload.checked = settings.devReload;
 
   els.fontCards.forEach((card) => {
     const selected = card.dataset.font === settings.font;
@@ -53,6 +55,11 @@ els.sound.addEventListener('change', () => {
 
 els.debug.addEventListener('change', () => {
   settings.debug = els.debug.checked;
+  save();
+});
+
+els.devReload.addEventListener('change', () => {
+  settings.devReload = els.devReload.checked;
   save();
 });
 

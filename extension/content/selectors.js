@@ -32,7 +32,8 @@ window.IXLCalmSelectors = {
     { match: /That'?s not (?:quite )?right\.?/i, replace: 'Not quite.' },
     { match: /Try again\.?/i, replace: 'Have another go when you are ready.' },
     { match: /Please enter an answer\.?/i, replace: 'Add an answer when you are ready.' },
-    { match: /You (?:got it|did it)!?/i, replace: 'Nice work.' }
+    { match: /You (?:got it|did it)!?/i, replace: 'Nice work.' },
+    { match: /Incomplete answer\.?/i, replace: 'Missing answer' },
   ],
 
   /* ---------------------------------------------------------------- flow ---

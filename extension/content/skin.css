@@ -37,9 +37,11 @@
 }
 
 html.ixlcalm-on {
-  --calm-bg: #f5f2ec;
-  --calm-surface: #fbf9f5;
   --calm-ink: #2e2a26;
+  --calm-bg: var(--calm-ink);
+
+  /* --calm-bg: #f5f2ec; */
+  --calm-surface: #fbf9f5;
   --calm-muted: #6b645c;
   --calm-accent: #3f6b5e;
   --calm-accent-soft: #e7eee9;
@@ -59,8 +61,8 @@ html.ixlcalm-on.ixlcalm-font-atkinson {
 /* ----------------------------------------------------------- global canvas */
 
 html.ixlcalm-on body {
-  background: var(--calm-bg) !important;
-  color: var(--calm-ink) !important;
+  background: var(--calm-ink) !important;
+  /* color: var(--calm-ink) !important; */
 }
 
 html.ixlcalm-on *,
@@ -351,3 +353,85 @@ button.crisp-button:focus {
   color: var(--calm-accent-soft)!important;
   outline: 1px solid var(--calm-accent-soft)!important;
 }
+
+html.ixlcalm-on .sub-nav-subcategories-wrapper {
+  background-color: var(--calm-accent);
+}
+
+html.ixlcalm-on .txt {
+  font-size: larger;
+  max-width: 65ch;
+}
+
+footer.site-nav-footer {
+  display: none;
+}
+
+section.ixl-practice-crate {
+  display: flex;
+  flex-direction: column;
+}
+
+.vector-image-wrapper {
+  background-color: var(--calm-accent-soft);
+  padding: 1rem;
+}
+
+.section>.secHdr+div.secContent {
+  margin-left: initial;
+  margin-top: 3rem;
+}
+
+div.canvas-container-div {
+  background: var(--calm-accent-soft);
+}
+
+.question-component .question-and-submission-view .ixl-practice-crate div.old-space-indent {
+  margin-left: none;
+}
+
+html.ixlcalm-on div.math.section div.expression {
+  font: var(--calm-font);
+  font-weight: 900;
+  color: var(--ixl-content-color-lime-20);
+}
+
+.ixl-practice-crate {
+  border: 1px solid var(--calm-accent-soft);
+  padding: 3rem;
+}
+
+.GriddyLayout {
+  display: grid!important;
+  grid-template-columns: repeat(2, fit-content(8ch));
+  gap: 2rem;
+}
+
+.SelectableTile {
+  margin: initial;
+}
+
+div.SelectableTile, div.SelectableTile.natural {
+  background-color: #3f6b5e;
+  margin: initial!important;
+  padding: 1rem;
+}
+
+input[type="text"].fillIn {
+  padding: 1rem;
+}
+
+div.secContentPiece+.secContentPiece {
+  margin-top: 2rem;
+}
+
+html.ixlcalm-on div.SelectableTile.COMPOSITE, 
+html.ixlcalm-on div.SelectableTile.COMPOSITE.natural, 
+html.ixlcalm-on div.SelectableTile.FLOAT, 
+html.ixlcalm-on div.SelectableTile.FLOAT.natural, 
+html.ixlcalm-on div.SelectableTile.IMAGE, 
+html.ixlcalm-on div.SelectableTile.IMAGE.natural, 
+html.ixlcalm-on .dc-tape-diagram .tape-label .PlainText {
+  color: var(--calm-ink)!important;
+}
+
