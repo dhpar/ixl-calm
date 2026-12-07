@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IXL Calm</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <h1>IXL Calm</h1>
+    <p class="tag">Lower the volume. Keep the math.</p>
+  </header>
+
+  <section class="row">
+    <label for="enabled">Calm mode</label>
+    <input type="checkbox" id="enabled" class="switch" role="switch">
+  </section>
+
+  <section class="block">
+    <h2>Question font</h2>
+    <p class="hint">Read both. Pick the one that feels easier.</p>
+    <div class="fonts" role="radiogroup" aria-label="Question font">
+      <button type="button" class="font-card" data-font="lexend" role="radio" aria-checked="false">
+        <span class="font-name">Lexend</span>
+        <span class="font-sample font-lexend">Each box holds 12 pencils. How many pencils are in 4 boxes?</span>
+      </button>
+      <button type="button" class="font-card" data-font="atkinson" role="radio" aria-checked="false">
+        <span class="font-name">Atkinson Hyperlegible</span>
+        <span class="font-sample font-atkinson">Each box holds 12 pencils. How many pencils are in 4 boxes?</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="row">
+    <label for="sound">Mute IXL sounds</label>
+    <input type="checkbox" id="sound" class="switch" role="switch">
+  </section>
+
+  <section class="row">
+    <label for="debug">Debug overlay</label>
+    <input type="checkbox" id="debug" class="switch" role="switch">
+  </section>
+
+  <section class="row dev">
+    <div>
+      <label for="devReload">Dev auto-reload</label>
+      <p class="hint">Needs <code>node tools/dev-reload.mjs</code> running.</p>
+    </div>
+    <input type="checkbox" id="devReload" class="switch" role="switch">
+  </section>
+
+  <footer class="foot">
+    <button type="button" id="openIxl" class="ghost">Open IXL</button>
+    <p class="charter">Runs locally. Never answers anything.</p>
+    <p class="hint" id="hint">Reload an IXL tab after changing settings.</p>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

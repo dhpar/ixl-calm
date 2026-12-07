@@ -1,0 +1,21 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+*.zip
+*.crx
+*.pem
+
+# Local notes (never commit personal observations about her)
+notes.local.md
+
+# Screenshots of her account may contain personal data — keep them local
+docs/*.png
+docs/*.jpg
