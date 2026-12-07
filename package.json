@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Local calm skin for IXL. Never answers anything.",
   "scripts": {
+    "dev": "node tools/dev-reload.mjs",
     "test": "node tests/smoke.test.mjs"
   },
   "devDependencies": {
